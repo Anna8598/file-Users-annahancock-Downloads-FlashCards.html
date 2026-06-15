@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Flash Cards</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+p {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.flashcard-grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.flashcard {
+    height: 190px;
+    border-radius: 18px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+    transition: transform .2s ease;
+}
+
+.flashcard:hover {
+    transform: translateY(-4px);
+}
+
+.card-content {
+    text-align: center;
+}
+
+.emoji {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.word {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.speak-btn {
+    margin-top: 12px;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.25);
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.speak-btn:hover {
+    background: rgba(255,255,255,0.4);
+}
+
+@media (max-width: 700px) {
+    .flashcard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .flashcard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>🇫🇷 French Flash Cards</h1>
+<p>Tap a card to flip between French and English. Tap 🔊 to hear the French pronunciation.</p>
+
+<div class="flashcard-grid" id="flashcardGrid"></div>
+
+<script>
+const words = [
+    { french: "Bonjour", english: "Hello", emoji: "👋", color: "#e74c3c" },
+    { french: "Merci", english: "Thank You", emoji: "🙏", color: "#3498db" },
+    { french: "Oui", english: "Yes", emoji: "👍", color: "#2ecc71" },
+    { french: "Non", english: "No", emoji: "👎", color: "#f39c12" },
+    { french: "Chat", english: "Cat", emoji: "🐱", color: "#9b59b6" },
+    { french: "Chien", english: "Dog", emoji: "🐶", color: "#1abc9c" },
+    { french: "Maison", english: "House", emoji: "🏠", color: "#e67e22" },
+    { french: "Livre", english: "Book", emoji: "📚", color: "#34495e" },
+    { french: "Eau", english: "Water", emoji: "💧", color: "#d35400" }
+];
+
+const grid = document.getElementById("flashcardGrid");
+
+function speakFrench(word) {
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "fr-FR";
+    speechSynthesis.speak(utterance);
+}
+
+function renderCard(card, text, emoji) {
+    card.innerHTML = `
+        <div class="card-content">
+            <div class="emoji">${emoji}</div>
+            <div class="word">${text}</div>
+            <button class="speak-btn">🔊 Hear Word</button>
+        </div>
+    `;
+
+    card.querySelector(".speak-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakFrench(card.dataset.french);
+    });
+}
+
+words.forEach(word => {
+    const card = document.createElement("div");
+
+    card.className = "flashcard";
+    card.style.backgroundColor = word.color;
+
+    card.dataset.french = word.french;
+    card.dataset.english = word.english;
+    card.dataset.emoji = word.emoji;
+    card.dataset.showing = "french";
+
+    renderCard(card, word.french, word.emoji);
+
+    card.addEventListener("click", () => {
+        if (card.dataset.showing === "french") {
+            renderCard(card, card.dataset.english, card.dataset.emoji);
+            card.dataset.showing = "english";
+        } else {
+            renderCard(card, card.dataset.french, card.dataset.emoji);
+            card.dataset.showing = "french";
+        }
+    });
+
+    grid.appendChild(card);
+});
+</script>
+
+</body>
+</html>
